@@ -1,0 +1,51 @@
+<?php
+require_once __DIR__ . "/api_bootstrap.php";
+require_method("POST");
+require_api_key_if_configured();
+$data = get_json_body();
+
+// Replace $info with $data and extract the values from the PHP array
+$date = isset($data["date"]) ? $data["date"] : "";
+$time = isset($data["time"]) ? $data["time"] : "";
+$work_to_perform = isset($data["work_to_perform"]) ? $data["work_to_perform"] : "";
+$entry_supervisor = isset($data["entry_supervisor"]) ? $data["entry_supervisor"] : "";
+$entrant = isset($data["entrant"]) ? $data["entrant"] : "";
+$attendant = isset($data["attendant"]) ? $data["attendant"] : "";
+$entry_supervisor_trained = $data['entry_supervisor_trained'];
+$entrant_trained = $data['entrant_trained'];
+$attendant_trained = $data['attendant_trained'];
+$tripod = $data['tripod'];
+$harness = $data['harness'];
+$lifeline = $data['lifeline'];
+$ventilaiton_blower = $data['ventilaiton_blower'];
+$two_way_radio = $data['two_way_radio'];
+$direct_read_gas_meter = $data['direct_read_gas_meter'];
+$barricades = $data['barricades'];
+$PPE_required = $data['PPE_required'];
+$entry_equipment_other = isset($data["entry_equipment_other"]) ? $data["entry_equipment_other"] : "";
+$site_control_plan = isset($data["site_control_plan"]) ? $data["site_control_plan"] : "";
+$communication_plan = isset($data["communication_plan"]) ? $data["communication_plan"] : "";
+$rescue_plan = isset($data["rescue_plan"]) ? $data["rescue_plan"] : "";
+
+// Other variables from the $data array
+// Add any other variables you need to extract from the $data array here
+
+$conn = db_connect();
+
+// Prepare the SQL statement with the correct number of placeholders
+$stmt = $conn->prepare("INSERT INTO ConfinedSpaceDataApril4 (date, time, work_to_perform, entry_supervisor, entrant, attendant, entry_supervisor_trained, entrant_trained, attendant_trained, tripod, harness, lifeline, ventilaiton_blower, two_way_radio, direct_read_gas_meter, barricades, PPE_required, entry_equipment_other, site_control_plan, communication_plan, rescue_plan) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+
+// Bind all the necessary parameters in a single call
+$stmt->bind_param("ssssssbbbbbbbbbbbbsss", $date, $time, $work_to_perform, $entry_supervisor, $entrant, $attendant, $entry_supervisor_trained, $entrant_trained, $attendant_trained, $tripod, $harness, $lifeline, $ventilaiton_blower, $two_way_radio, $direct_read_gas_meter, $barricades, $PPE_required, $entry_equipment_other, $site_control_plan, $communication_plan, $rescue_plan);
+
+// Execute the prepared statement
+if ($stmt->execute()) {
+    send_json(true, "New record created successfully");
+} else {
+    send_json(false, "Error: " . $stmt->error, null, 500);
+}
+
+// Close the prepared statement and the database connection
+$stmt->close();
+$conn->close();
+?>

@@ -1,0 +1,54 @@
+<?php
+require_once __DIR__ . "/api_bootstrap.php";
+require_method("POST");
+require_api_key_if_configured();
+$data = get_json_body();
+
+// Extract the values from the PHP array
+//side b
+$if_yes_describe = isset($data["if_yes_describe"]) ? $data["if_yes_describe"] : "";
+$fresh_air_calibration_at_site_initial = isset($data["fresh_air_calibration_at_site_initial"]) ? $data["fresh_air_calibration_at_site_initial"] : "";
+$O2_opening_top_string = isset($data["O2_opening_top_string"]) ? $data["O2_opening_top_string"] : "";
+$O2_four_feet_string = isset($data["O2_four_feet_string"]) ? $data["O2_four_feet_string"] : "";
+$O2_eight_feet_string = isset($data["O2_eight_feet_string"]) ? $data["O2_eight_feet_string"] : "";
+$O2_twelve_string = isset($data["O2_twelve_string"]) ? $data["O2_twelve_string"] : "";
+$O2_bottom_string = isset($data["O2_bottom_string"]) ? $data["O2_bottom_string"] : "";
+$EX_opening_top_string = isset($data["EX_opening_top_string"]) ? $data["EX_opening_top_string"] : "";
+$EX_four_feet_string = isset($data["EX_four_feet_string"]) ? $data["EX_four_feet_string"] : "";
+$EX_eight_feet_string = isset($data["EX_eight_feet_string"]) ? $data["EX_eight_feet_string"] : "";
+$EX_twelve_feet_string = isset($data["EX_twelve_feet_string"]) ? $data["EX_twelve_feet_string"] : "";
+$EX_bottom_string = isset($data["EX_bottom_string"]) ? $data["EX_bottom_string"] : "";
+$CO_opening_top_string = isset($data["CO_opening_top_string"]) ? $data["CO_opening_top_string"] : "";
+$CO_four_feet_string = isset($data["CO_four_feet_string"]) ? $data["CO_four_feet_string"] : "";
+$CO_eight_feet_string = isset($data["CO_eight_feet_string"]) ? $data["CO_eight_feet_string"] : "";
+$CO_twelve_feet_string = isset($data["CO_twelve_feet_string"]) ? $data["CO_twelve_feet_string"] : "";
+$CO_bottom_string = isset($data["CO_bottom_string"]) ? $data["CO_bottom_string"] : "";
+$H2S_opening_top_string = isset($data["H2S_opening_top_string"]) ? $data["H2S_opening_top_string"] : "";
+$H2S_four_feet_string = isset($data["H2S_four_feet_string"]) ? $data["H2S_four_feet_string"] : "";
+$H2S_eight_feet_string = isset($data["H2S_eight_feet_string"]) ? $data["H2S_eight_feet_string"] : "";
+$H2S_twelve_feet_string = isset($data["H2S_twelve_feet_string"]) ? $data["H2S_twelve_feet_string"] : "";
+$H2S_bottom_string = isset($data["H2S_bottom_string"]) ? $data["H2S_bottom_string"] : "";
+$time_opening_top = isset($data["time_opening_top"]) ? $data["time_opening_top"] : "";
+$time_four_feet = isset($data["time_four_feet"]) ? $data["time_four_feet"] : "";
+$time_eight_feet = isset($data["time_eight_feet"]) ? $data["time_eight_feet"] : "";
+$time_twelve_feet = isset($data["time_twelve_feet"]) ? $data["time_twelve_feet"] : "";
+$time_bottom = isset($data["time_bottom"]) ? $data["time_bottom"] : "";
+//$ = isset($data[""]) ? $data[""] : "";
+
+$conn = db_connect();
+
+// Prepare and bind the SQL statement
+$stmt = $conn->prepare("INSERT INTO SwiftAppTest (if_yes_describe, fresh_air_calibration_at_site_initial, O2_opening_top_string, O2_four_feet_string, O2_eight_feet_string,O2_twelve_string,O2_bottom_string,EX_opening_top_string,EX_four_feet_string,EX_eight_feet_string,EX_twelve_feet_string,CO_bottom_string,H2S_opening_top_string,H2S_four_feet_string,H2S_eight_feet_string,H2S_twelve_feet_string,H2S_bottom_string,time_opening_top,time_four_feet,time_eight_feet,time_twelve_feet,time_bottom) VALUES (?, ?, ?, ?, ?)");
+$stmt->bind_param("sssss",$if_yes_describe, $fresh_air_calibration_at_site_initial, $O2_opening_top_string, $O2_four_feet_string, $O2_eight_feet_string,$O2_twelve_string,$O2_bottom_string,$EX_opening_top_string,$EX_four_feet_string,$EX_eight_feet_string,$EX_twelve_feet_string,$CO_bottom_string,$H2S_opening_top_string,$H2S_four_feet_string,$H2S_eight_feet_string,$H2S_twelve_feet_string,$H2S_bottom_string,$time_opening_top,$time_four_feet,$time_eight_feet,$time_twelve_feet,$time_bottom);
+
+// Execute the statement and check for errors
+if ($stmt->execute()) {
+    send_json(true, "Data inserted successfully");
+} else {
+    send_json(false, "Error: " . $stmt->error, null, 500);
+}
+
+// Close the connection and statement
+$stmt->close();
+$conn->close();
+?>
